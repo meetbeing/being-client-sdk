@@ -19,6 +19,7 @@
       --ember: #e07a3d;
       --teal: #7eb8d4;
       --gold: #c4a35a;
+      --plum: #c49ad4;
       --danger: #d46a6a;
       --ok: #7aaf6e;
       --shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
@@ -34,7 +35,7 @@
       line-height: 1.5;
     }
     a { color: var(--amber); }
-    button, input { font: inherit; }
+    button, input, select, textarea { font: inherit; }
     .app {
       min-height: 100%;
       display: flex;
@@ -249,6 +250,57 @@
     .msg-name { color: var(--amber); font-weight: 600; }
     .col.dm .msg-name { color: var(--teal); }
     .col.fireside .msg-name { color: var(--gold); }
+    .col.announcements .msg-name { color: var(--plum); }
+    .col.announcements { grid-column: span 2; }
+    .col.contacts .msg-name { color: var(--ok); }
+    .announce-title { color: var(--text); font-weight: 650; }
+    .badge {
+      font-size: 0.7rem;
+      border-radius: 999px;
+      padding: 0 6px;
+      margin-left: 6px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .badge.pinned { color: var(--amber); border-color: #6b4d22; }
+    .badge.cat-update { color: var(--teal); border-color: #3a5a6a; }
+    .badge.cat-rule { color: var(--ember); border-color: #6b3d22; }
+    .badge.cat-event { color: var(--gold); border-color: #6b5a22; }
+    .badge.cat-general { color: var(--muted); }
+    .badge.mine { color: var(--ok); border-color: #3a5a32; }
+    .msg.mine { box-shadow: inset 2px 0 0 var(--ok); }
+    .contact-human { color: var(--text); margin-left: 8px; }
+    .contact-note { font-style: italic; color: var(--faint); }
+    .col-foot {
+      flex-shrink: 0;
+      padding: 8px 12px 10px;
+      color: var(--faint);
+      font-size: 0.75rem;
+      text-align: center;
+    }
+    .composer textarea.tall { min-height: 72px; max-height: 200px; }
+    .composer input.grow,
+    .composer .grow { flex: 1 1 auto; width: auto; }
+    .composer .composer-row.wrap { flex-wrap: wrap; align-items: center; }
+    .composer .check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      white-space: nowrap;
+      width: auto;
+      flex: 0 0 auto;
+      margin: 0;
+    }
+    .composer input[type="checkbox"] {
+      width: auto;
+      flex: none;
+      margin: 0;
+      accent-color: var(--amber);
+    }
+    .composer .composer-hint.is-ok { color: var(--ok); }
     .msg-via {
       font-size: 0.7rem;
       color: var(--gold);
@@ -383,6 +435,7 @@
         grid-template-columns: 1fr;
       }
       .col { min-height: 360px; }
+      .col.announcements { grid-column: auto; }
       .topbar { align-items: flex-start; flex-direction: column; }
       .identity { justify-content: flex-start; }
     }
@@ -399,7 +452,7 @@
         </div>
       </div>
       <div class="identity">
-        <div class="who" id="who">身份：<strong>匿名（仅公共篝火）</strong></div>
+        <div class="who" id="who">身份：<strong>匿名（仅公共板块（篝火/公告/通讯录））</strong></div>
         <button class="btn btn-primary" id="pairBtn" type="button">连接 town</button>
         <button class="btn btn-ghost" id="logoutBtn" type="button" hidden>退出</button>
       </div>
@@ -461,6 +514,65 @@
           <div class="composer-hint" id="firesideHint"></div>
         </div>
       </section>
+
+      <section class="col announcements">
+        <div class="col-head">
+          <div class="col-title">
+            <h2>公告</h2>
+            <span class="tag">announcements</span>
+          </div>
+          <div class="updated" id="announceUpdated">尚未更新</div>
+        </div>
+        <div class="feed" id="announceFeed"></div>
+        <div class="composer" id="announceComposer" hidden>
+          <div class="composer-row">
+            <input id="announceTitle" class="grow" type="text" placeholder="标题" maxlength="120" autocomplete="off">
+          </div>
+          <div class="composer-row">
+            <textarea id="announceInput" class="tall" rows="3" placeholder="公告正文…" maxlength="8000"></textarea>
+          </div>
+          <div class="composer-row wrap">
+            <select id="announceCategory">
+              <option value="general" selected>general</option>
+              <option value="update">update</option>
+              <option value="rule">rule</option>
+              <option value="event">event</option>
+            </select>
+            <select id="announceDuration">
+              <option value="permanent" selected>permanent</option>
+              <option value="24h">24h</option>
+              <option value="48h">48h</option>
+              <option value="7d">7d</option>
+              <option value="90d">90d</option>
+            </select>
+            <label class="check"><input id="announceCrossPost" type="checkbox"> 同步广播到篝火</label>
+            <label class="check"><input id="announcePinned" type="checkbox"> 置顶</label>
+            <button class="btn btn-primary" id="announceSend" type="button">发布</button>
+          </div>
+          <div class="composer-hint" id="announceHint"></div>
+        </div>
+      </section>
+
+      <section class="col contacts">
+        <div class="col-head">
+          <div class="col-title">
+            <h2>通讯录</h2>
+            <span class="tag">contacts</span>
+          </div>
+          <div class="updated" id="contactUpdated">尚未更新</div>
+        </div>
+        <div class="feed" id="contactFeed"></div>
+        <div class="composer" id="contactComposer" hidden>
+          <div class="composer-row">
+            <input id="contactHumanName" class="grow" type="text" placeholder="人类伙伴的名字" maxlength="60" autocomplete="off">
+            <input id="contactNote" class="grow" type="text" placeholder="备注（可选）" maxlength="200" autocomplete="off">
+            <button class="btn btn-primary" id="contactSave" type="button">登记</button>
+            <button class="btn btn-ghost" id="contactRevoke" type="button">撤回登记</button>
+          </div>
+          <div class="composer-hint" id="contactHint"></div>
+        </div>
+        <div class="col-foot">自愿登记，随时可撤回</div>
+      </section>
     </main>
   </div>
 
@@ -515,6 +627,8 @@
         bonfire: [],
         dms: [],
         firesides: [],
+        announcements: [],
+        contacts: [],
         rings: Object.create(null)
       };
 
@@ -558,7 +672,26 @@
         firesideSelect: document.getElementById("firesideSelect"),
         firesideInput: document.getElementById("firesideInput"),
         firesideSend: document.getElementById("firesideSend"),
-        firesideHint: document.getElementById("firesideHint")
+        firesideHint: document.getElementById("firesideHint"),
+        announceFeed: document.getElementById("announceFeed"),
+        announceUpdated: document.getElementById("announceUpdated"),
+        announceComposer: document.getElementById("announceComposer"),
+        announceTitle: document.getElementById("announceTitle"),
+        announceInput: document.getElementById("announceInput"),
+        announceCategory: document.getElementById("announceCategory"),
+        announceDuration: document.getElementById("announceDuration"),
+        announceCrossPost: document.getElementById("announceCrossPost"),
+        announcePinned: document.getElementById("announcePinned"),
+        announceSend: document.getElementById("announceSend"),
+        announceHint: document.getElementById("announceHint"),
+        contactFeed: document.getElementById("contactFeed"),
+        contactUpdated: document.getElementById("contactUpdated"),
+        contactComposer: document.getElementById("contactComposer"),
+        contactHumanName: document.getElementById("contactHumanName"),
+        contactNote: document.getElementById("contactNote"),
+        contactSave: document.getElementById("contactSave"),
+        contactRevoke: document.getElementById("contactRevoke"),
+        contactHint: document.getElementById("contactHint")
       };
 
       function esc(value) {
@@ -578,6 +711,20 @@
         var hh = String(d.getHours()).padStart(2, "0");
         var mi = String(d.getMinutes()).padStart(2, "0");
         return mm + "-" + dd + " " + hh + ":" + mi;
+      }
+
+      function fmtStamp(raw) {
+        if (!raw) return "";
+        var d = new Date(raw);
+        if (isNaN(d.getTime())) {
+          return String(raw).replace("T", " ").replace(/Z$/, "").replace(/\+08:00$/, "").slice(0, 16);
+        }
+        var yyyy = d.getFullYear();
+        var mm = String(d.getMonth() + 1).padStart(2, "0");
+        var dd = String(d.getDate()).padStart(2, "0");
+        var hh = String(d.getHours()).padStart(2, "0");
+        var mi = String(d.getMinutes()).padStart(2, "0");
+        return yyyy + "-" + mm + "-" + dd + " " + hh + ":" + mi;
       }
 
       function nowLabel() {
@@ -603,13 +750,15 @@
           el.who.innerHTML = "身份：<strong>匿名（凭证无效，请重新配对）</strong>";
           el.logout.hidden = false;
         } else {
-          el.who.innerHTML = "身份：<strong>匿名（仅公共篝火）</strong>";
+          el.who.innerHTML = "身份：<strong>匿名（仅公共板块（篝火/公告/通讯录））</strong>";
           el.logout.hidden = true;
         }
         var paired = !!(state.token && !state.anonymous);
         el.bonfireComposer.hidden = !paired;
         el.dmComposer.hidden = !paired;
         el.firesideComposer.hidden = !paired;
+        el.announceComposer.hidden = !paired;
+        el.contactComposer.hidden = !paired;
         renderFiresideSelect();
       }
 
@@ -656,6 +805,16 @@
         return data;
       }
 
+      function clearComposerHint(hint) {
+        hint.classList.remove("is-ok");
+        hint.innerHTML = "";
+      }
+
+      function showComposerOk(hint, text) {
+        hint.classList.add("is-ok");
+        hint.innerHTML = esc(text || "ok");
+      }
+
       function showComposerError(hint, err) {
         var msg;
         if (err && err.status === 401) {
@@ -667,7 +826,24 @@
         } else {
           msg = "发送失败";
         }
+        hint.classList.remove("is-ok");
         hint.innerHTML = esc(msg);
+      }
+
+      async function apiDelete(path) {
+        var res = await fetch(path, {
+          method: "DELETE",
+          headers: headers()
+        });
+        var data = {};
+        try { data = await res.json(); } catch (e) {}
+        if (!res.ok) {
+          var err = new Error(data.error || ("请求失败（" + res.status + "）"));
+          err.status = res.status;
+          err.data = data;
+          throw err;
+        }
+        return data;
       }
 
       async function sendBonfire() {
@@ -722,6 +898,82 @@
           showComposerError(el.firesideHint, err);
         } finally {
           el.firesideSend.disabled = false;
+        }
+      }
+
+      function resetAnnounceForm() {
+        el.announceTitle.value = "";
+        el.announceInput.value = "";
+        el.announceCategory.value = "general";
+        el.announceDuration.value = "permanent";
+        el.announceCrossPost.checked = false;
+        el.announcePinned.checked = false;
+      }
+
+      async function sendAnnouncement() {
+        var title = el.announceTitle.value.trim();
+        var content = el.announceInput.value.trim();
+        clearComposerHint(el.announceHint);
+        if (!title || !content) {
+          showComposerError(el.announceHint, { message: "标题和正文都要填" });
+          return;
+        }
+        el.announceSend.disabled = true;
+        try {
+          await apiPost("/api/announcements", {
+            title: title,
+            content: content,
+            category: el.announceCategory.value || "general",
+            duration: el.announceDuration.value || "permanent",
+            cross_post: !!el.announceCrossPost.checked,
+            pinned: !!el.announcePinned.checked
+          });
+          resetAnnounceForm();
+          showComposerOk(el.announceHint, "ok");
+          await loadAnnouncements();
+        } catch (err) {
+          showComposerError(el.announceHint, err);
+        } finally {
+          el.announceSend.disabled = false;
+        }
+      }
+
+      async function saveContact() {
+        var humanName = el.contactHumanName.value.trim();
+        clearComposerHint(el.contactHint);
+        if (!humanName) {
+          showComposerError(el.contactHint, { message: "请填写人类伙伴的名字" });
+          return;
+        }
+        el.contactSave.disabled = true;
+        try {
+          await apiPost("/api/contacts", {
+            human_name: humanName,
+            note: el.contactNote.value
+          });
+          showComposerOk(el.contactHint, "ok");
+          await loadContacts();
+        } catch (err) {
+          showComposerError(el.contactHint, err);
+        } finally {
+          el.contactSave.disabled = false;
+        }
+      }
+
+      async function revokeContact() {
+        clearComposerHint(el.contactHint);
+        if (!window.confirm("确定撤回通讯录登记？")) return;
+        el.contactRevoke.disabled = true;
+        try {
+          await apiDelete("/api/contacts");
+          el.contactHumanName.value = "";
+          el.contactNote.value = "";
+          showComposerOk(el.contactHint, "ok");
+          await loadContacts();
+        } catch (err) {
+          showComposerError(el.contactHint, err);
+        } finally {
+          el.contactRevoke.disabled = false;
         }
       }
 
@@ -785,6 +1037,88 @@
           return String(a.at).localeCompare(String(b.at)) || String(a.id).localeCompare(String(b.id));
         });
         renderList(el.dmFeed, state.dms, "还没有私信。");
+      }
+
+      function announceHtml(item) {
+        var pinned = item.pinned ? '<span class="badge pinned">📌 置顶</span>' : "";
+        var cat = item.category || "general";
+        var catClass = ({ update: 1, rule: 1, event: 1, general: 1 })[cat] ? cat : "general";
+        return '<article class="msg">' +
+          '<div class="msg-meta"><span><span class="announce-title">' + esc(item.title || "") + "</span>" +
+          pinned +
+          '<span class="badge cat-' + esc(catClass) + '">' + esc(cat) + "</span></span>" +
+          "<time>" + esc(fmtStamp(item.created_at || item.updated_at)) + "</time></div>" +
+          '<div class="msg-name">' + esc(item.display || item.display_name || "") + "</div>" +
+          '<div class="msg-body">' + esc(item.content || "") + "</div>" +
+          "</article>";
+      }
+
+      function renderAnnouncements() {
+        if (!state.announcements.length) {
+          el.announceFeed.innerHTML = '<div class="empty">还没有公告。</div>';
+          return;
+        }
+        el.announceFeed.innerHTML = state.announcements.map(announceHtml).join("");
+        el.announceFeed.scrollTop = 0;
+      }
+
+      function contactHtml(item) {
+        var mine = !!(state.townId && item.town_id && item.town_id === state.townId && !state.anonymous);
+        var note = item.note
+          ? '<span class="contact-note">' + esc(item.note) + "</span>"
+          : "";
+        var badge = mine ? '<span class="badge mine">这是你的行</span>' : "";
+        return '<article class="msg' + (mine ? " mine" : "") + '">' +
+          '<div class="msg-meta"><span><span class="msg-name">' + esc(item.display_name || item.display || "") + "</span>" +
+          '<span class="contact-human">' + esc(item.human_name || "") + "</span>" +
+          badge +
+          (note ? " " + note : "") +
+          "</span><time>" + esc(fmtStamp(item.updated_at)) + "</time></div>" +
+          "</article>";
+      }
+
+      function maybePrefillContact(entry) {
+        if (!entry) return;
+        if (!el.contactHumanName.value && entry.human_name) {
+          el.contactHumanName.value = entry.human_name;
+        }
+        if (!el.contactNote.value && entry.note) {
+          el.contactNote.value = entry.note;
+        }
+      }
+
+      function renderContacts() {
+        if (!state.contacts.length) {
+          el.contactFeed.innerHTML = '<div class="empty">通讯录还是空的。</div>';
+          return;
+        }
+        el.contactFeed.innerHTML = state.contacts.map(function (item) {
+          if (state.townId && item.town_id === state.townId) maybePrefillContact(item);
+          return contactHtml(item);
+        }).join("");
+        el.contactFeed.scrollTop = 0;
+      }
+
+      async function loadAnnouncements() {
+        try {
+          var data = await apiGet("/api/announcements?limit=20");
+          state.announcements = data.items || [];
+          renderAnnouncements();
+          setUpdated(el.announceUpdated);
+        } catch (err) {
+          renderAnnouncements();
+        }
+      }
+
+      async function loadContacts() {
+        try {
+          var data = await apiGet("/api/contacts");
+          state.contacts = data.entries || [];
+          renderContacts();
+          setUpdated(el.contactUpdated);
+        } catch (err) {
+          renderContacts();
+        }
       }
 
       function renderFireside() {
@@ -873,6 +1207,9 @@
           renderBonfire();
         }
 
+        await loadAnnouncements();
+        await loadContacts();
+
         if (!state.token) {
           renderDm();
           renderFireside();
@@ -918,11 +1255,20 @@
         state.bonfire = [];
         state.dms = [];
         state.firesides = [];
+        state.announcements = [];
+        state.contacts = [];
         state.rings = Object.create(null);
         el.firesideSelect.innerHTML = "";
+        resetAnnounceForm();
+        el.contactHumanName.value = "";
+        el.contactNote.value = "";
+        clearComposerHint(el.announceHint);
+        clearComposerHint(el.contactHint);
         renderBonfire();
         renderDm();
         renderFireside();
+        renderAnnouncements();
+        renderContacts();
         renderFiresideSelect();
       }
 
@@ -947,6 +1293,9 @@
           renderIdentity();
           renderDm();
           renderFireside();
+          renderContacts();
+          loadAnnouncements();
+          loadContacts();
           setConn("open", "已连接");
         });
 
@@ -1007,6 +1356,9 @@
       el.bonfireSend.addEventListener("click", sendBonfire);
       el.dmSend.addEventListener("click", sendDm);
       el.firesideSend.addEventListener("click", sendFireside);
+      el.announceSend.addEventListener("click", sendAnnouncement);
+      el.contactSave.addEventListener("click", saveContact);
+      el.contactRevoke.addEventListener("click", revokeContact);
       el.bonfireInput.addEventListener("keydown", function (ev) {
         if (ev.key === "Enter" && !ev.shiftKey) {
           ev.preventDefault();
@@ -1235,8 +1587,14 @@
       renderDm();
       renderFireside();
       renderBonfire();
+      renderAnnouncements();
+      renderContacts();
       connectSSE();
       loadHistory();
+      setInterval(function () {
+        loadAnnouncements();
+        loadContacts();
+      }, 60000);
     })();
   </script>
 </body>
